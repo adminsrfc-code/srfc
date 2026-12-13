@@ -22,6 +22,7 @@
 //     https://www.englandrugby.com/fixtures-and-results (manual link only).
 
 import { getSheetFixtures } from "./sheets";
+import { getICalFixtures } from "./ical";
 
 //import { scrapeEnglandRugbyTeamPage } from "@/lib/scrapeRfu"
 
@@ -75,48 +76,92 @@ async function getCurrentSeasonId(): Promise<number> {
 }
 
 
-function mergeFixtures(apiFixtures: Fixture[], sheetFixtures: Omit<Fixture, "id">[]): Fixture[] {
-  // 1. Create a Map to store unique fixtures by a composite key
-  const fixtureMap = new Map<string, Fixture>();
+type FixtureSeed = Omit<Fixture, "id"> & { id?: string };
 
-  // Helper to generate a unique signature for matching
-  const getSignature = (f: { date: string; team: string; homeTeam: string; awayTeam: string }) =>
-    `${f.date}_${f.team}_${f.homeTeam}_${f.awayTeam}`.toLowerCase().trim();
+function normalizeName(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\b(?:rfc|rufc)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
 
-  // 2. Load API fixtures into the map first
-  for (const fixture of apiFixtures) {
-    const key = getSignature(fixture);
-    fixtureMap.set(key, fixture);
-  }
+/**
+ * Merge fixture sources in order of precedence (later sources win).
+ *
+ * Sources are matched first on date + team + both team names, then on
+ * date + team + home/away. The looser match lets the iCal feed replace an RFU
+ * entry for the same team even if the opponent is spelled slightly differently.
+ */
+function mergeFixtures(...sources: FixtureSeed[][]): Fixture[] {
+  const merged: Fixture[] = [];
 
-  // 3. Process sheet fixtures: generate an ID on the fly and overwrite API matches
-  sheetFixtures.forEach((sheetFixture, index) => {
-    const key = getSignature(sheetFixture);
+  const exactKey = (f: FixtureSeed) =>
+    [f.date, f.team, f.homeTeam, f.awayTeam].map(normalizeName).join("|");
 
-    // Generate an ID for the sheet fixture (using crypto.randomUUID or a fallback string)
-    const newId = `sheet-${index}-${Date.now()}`;
+  const teamsKey = (f: FixtureSeed) =>
+    [f.date, f.homeTeam, f.awayTeam].map(normalizeName).join("|");
 
-    const completeSheetFixture: Fixture = {
-      ...sheetFixture,
-      id: newId,
-    };
+  const looseKey = (f: FixtureSeed) =>
+    [f.date, f.team, f.home ? "home" : "away"].map(normalizeName).join("|");
 
-    // Because we set this AFTER apiFixtures, sheetFixtures will overwrite any duplicates
-    fixtureMap.set(key, completeSheetFixture);
+  const hasSpecificTeam = (f: FixtureSeed) => {
+    const team = normalizeName(f.team);
+    return team !== "" && team !== "club";
+  };
+
+  sources.forEach((source, sourceIndex) => {
+    source.forEach((fixture, index) => {
+      const complete: Fixture = {
+        ...fixture,
+        id: fixture.id ?? `merged-${sourceIndex}-${index}`,
+      };
+
+      const exactIndex = merged.findIndex((f) => exactKey(f) === exactKey(complete));
+      if (exactIndex !== -1) {
+        merged[exactIndex] = complete;
+        return;
+      }
+
+      // Same teams on the same day, but one source could not work out the team
+      // (iCal titles sometimes omit "1st XV" etc.). Treat those as duplicates.
+      const teamsIndex = merged.findIndex((f) => teamsKey(f) === teamsKey(complete));
+      if (
+        teamsIndex !== -1 &&
+        (!hasSpecificTeam(complete) || !hasSpecificTeam(merged[teamsIndex]))
+      ) {
+        merged[teamsIndex] = complete;
+        return;
+      }
+
+      if (hasSpecificTeam(complete)) {
+        const looseIndex = merged.findIndex(
+          (f) => hasSpecificTeam(f) && looseKey(f) === looseKey(complete)
+        );
+        if (looseIndex !== -1) {
+          merged[looseIndex] = complete;
+          return;
+        }
+      }
+
+      merged.push(complete);
+    });
   });
 
-  // 4. Convert the Map values back into a single consolidated array
-  return Array.from(fixtureMap.values());
+  return merged
+    .filter((f) => f.date)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }
 
 export async function getSouthwellFixtures(): Promise<Fixture[]> {
-  const [apiFixtures, sheetFixtures] = await Promise.all([
+  const [apiFixtures, sheetFixtures, icalFixtures] = await Promise.all([
     getAPISouthwellFixtures(),
     getSheetFixtures(),
+    getICalFixtures(),
   ]);
-  const fixtures = mergeFixtures(apiFixtures, sheetFixtures);
 
-  return fixtures;
+  // Precedence: RFU API → Google Sheet overrides → iCal/Spond calendar.
+  return mergeFixtures(apiFixtures, sheetFixtures, icalFixtures);
 }
 
 export async function getAPISouthwellFixtures(): Promise<Fixture[]> {

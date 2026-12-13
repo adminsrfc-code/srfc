@@ -174,7 +174,15 @@ SHEET_GID_CONTACTS=1      # gid= from Contacts tab URL
 SHEET_GID_SPONSORS=2      # gid= from Sponsors tab URL
 SHEET_GID_SETTINGS=3      # gid= from Settings tab URL
 SHEET_GID_TEAMS=          # gid= from Teams tab (leave blank to use built-in defaults)
+ICAL_FIXTURES_URL=        # optional: Google Calendar "secret address in iCal format" (e.g. Spond sync)
 ```
+
+The `ICAL_FIXTURES_URL` feed is read server-side only and is never sent to the
+browser. Match events need a `vs` / `v` / `versus` in their title (e.g.
+`Southwell 1st XV vs Newark`) so the site can work out the two teams. The feed
+is merged with the RFU API, with calendar entries taking precedence. Optional
+overrides: `ICAL_CLUB_NAME` (defaults to `Southwell`) and
+`ICAL_DEFAULT_COMPETITION` (defaults to `Club fixture`).
 
 For production, add these in **Vercel → Project → Settings → Environment Variables**.
 

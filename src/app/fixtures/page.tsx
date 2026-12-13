@@ -32,7 +32,7 @@ export default async function FixturesPage() {
                         FIXTURES
                     </h1>
                     <p className="font-body text-white/60 mt-4 text-lg max-w-xl">
-                        Fixtures pulled live from England Rugby. Club events managed by the secretary.
+                        Fixtures pulled live from England Rugby and the club calendar. Club events managed by the secretary.
                     </p>
                 </div>
             </div>

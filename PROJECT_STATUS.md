@@ -352,14 +352,17 @@ To put up a time-bounded banner (e.g. bonfire night photo):
    - `banner_expires` = `YYYY-MM-DD` (e.g. `2026-11-06`)
 4. Site updates within 5 minutes automatically
 
+### The 
+
 ---
 
 ## 📋 Phase 2 (Future Work)
 
 Per `spec.md`, Phase 2 items not started:
 
-- **SPOND ical sync** - write a script to harvest google calander and populate
-  google sheets for the fixtures
+- **SPOND ical sync** — ✅ read directly from `ICAL_FIXTURES_URL` (a Google
+  Calendar "secret address in iCal format"), parsed in `src/lib/ical.ts` and
+  merged into the fixtures feed. No sheet harvesting script needed.
 - **News/blog** — route `/news` - using https://comark.dev
 - **Player profiles** — deferred
 - **Online membership / joining form** — deferred

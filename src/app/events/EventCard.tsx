@@ -65,11 +65,13 @@ export function EventCard({ event }: EventCardProps) {
                 <div className="flex items-center gap-4">
                     {/* Hide the payment link if the event is cancelled */}
                     {event.payment && !isCancelled && (
-                        <p className="font-body text-muted text-xs">
-                            <Link target="_blank" href={event.payment} className="underline hover:text-slate">
-                                Pay here
-                            </Link>
-                        </p>
+                        <Link
+                            target="_blank"
+                            href={event.payment}
+                            className="inline-flex items-center gap-1.5 bg-yellow-700 text-white font-body font-bold text-xs px-4 py-2 rounded-full shadow-sm shadow-gold/30 hover:bg-amber-600 hover:shadow-md hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-200"
+                        >
+                            💳 PAY HERE →
+                        </Link>
                     )}
                     {event.contact && (
                         <p className="font-body text-muted text-xs">

@@ -12,7 +12,8 @@
 - **CMS:** Outstatic — web admin at /outstatic, GitHub OAuth, commits MDX to
   repo
 - **Fixtures:** RFU cluster API (`cluster.england-rfu.com`), current season id:
-  1754367 (2025-2026)
+  1754367 (2025-2026), plus an optional iCal feed (`ICAL_FIXTURES_URL`) for
+  Spond-synced club calendar fixtures
 - **Deployment:** Vercel (Git push = auto-deploy)
 - **Database:** None in Phase 1
 
@@ -30,7 +31,7 @@
 - `/events` — Fixtures from RFU API + MDX fallback, filterable
 - `/history` — MDX rich content page
 - `/contacts` — JSON-driven officials directory + map
-- `/api/fixtures` — RFU proxy route
+- `/api/fixtures` — RFU + iCal fixture feed
 
 ## Design Colours
 
@@ -47,6 +48,6 @@
 - Admin: Outstatic (easy photo upload, no code needed)
 - Contacts: Display emails only (no contact form)
 - News blog: Phase 2
-- Fixtures: RFU API pull (cluster.england-rfu.com)
+- Fixtures: RFU API pull (cluster.england-rfu.com) + optional iCal/Spond feed
 - Tailwind: v4
 - Hosting: Vercel, costs TBD
