@@ -38,7 +38,7 @@ export function EventsClient({ socialEvents, bookingLink }: EventsClientProps) {
           </p>
           <p className="font-body text-white/60 text-xs">
             Park Lane, Southwell, NG25 0QN<br />
-            📞 01636 812576
+            <span aria-hidden="true" className="inline-block brightness-0 invert opacity-80">📞</span> 01636 812576
           </p>
         </div>
       </div >
@@ -49,7 +49,7 @@ export function EventsClient({ socialEvents, bookingLink }: EventsClientProps) {
         </p>
         <p className="font-body text-white/60 text-xs">
           Park Lane, Southwell, NG25 0QN<br />
-          📞 01636 812576
+          <span aria-hidden="true" className="inline-block brightness-0 invert opacity-80">📞</span> 01636 812576
         </p>
       </div>
     </>

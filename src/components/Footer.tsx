@@ -157,7 +157,7 @@ export function Footer({ membershipUrl, sponsors }: FooterProps) {
               href="tel:01636812576"
               className="block mt-3 text-white/60 hover:text-white font-body text-sm transition-colors duration-200"
             >
-              📞 01636 812576
+              <span aria-hidden="true" className="inline-block brightness-0 invert opacity-80">📞</span> 01636 812576
             </a>
           </div>
         </div>

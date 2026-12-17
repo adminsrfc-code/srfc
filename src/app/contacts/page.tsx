@@ -71,7 +71,7 @@ export default async function ContactsPage() {
                                 href={`tel:${contact.phone.replace(/\s/g, "")}`}
                                 className="flex items-center gap-2 font-body text-sm text-muted hover:text-slate transition-colors"
                               >
-                                <span>📞</span>
+                                <span aria-hidden="true">{"\u260E\uFE0E"}</span>
                                 <span>{contact.phone}</span>
                               </a>
                             )}
@@ -109,7 +109,8 @@ export default async function ContactsPage() {
                 <p>NG25 0QN</p>
               </address>
               <a href="tel:01636812576" className="flex items-center gap-2 font-body text-gold hover:text-white transition-colors text-sm font-semibold">
-                📞 01636 812576
+                <span aria-hidden="true">{"\u260E\uFE0E"}</span>
+                <span>01636 812576</span>
               </a>
             </div>
 
