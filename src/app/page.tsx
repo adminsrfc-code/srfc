@@ -21,8 +21,14 @@ export default async function HomePage() {
   const nextFixture = rfuFixtures.find((f) => f.status === "upcoming") ?? null;
 
   // Social events from Google Sheets (type = social | other)
+  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
   const socialEvents = sheetEvents
-    .filter((e) => ["social", "other"].includes(e.type) && e.cancelled?.toUpperCase() !== "TRUE")
+    .filter(
+      (e) =>
+        ["social", "other"].includes(e.type) &&
+        e.cancelled?.toUpperCase() !== "TRUE" &&
+        e.date >= todayStr
+    )
     .slice(0, 3);
 
   // Time-bounded banner from Settings sheet
